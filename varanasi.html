@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Varanasi Trip Planner</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #1E3A5F;
+            --secondary-color: #2A9D8F;
+            --accent-color: #F4A261;
+            --bg-gradient-start: #FAFAF7;
+            --bg-gradient-end: #F5F5F0;
+            --card-bg: #FFFFFF;
+            --text-primary: #1F2933;
+            --text-secondary: #6B7280;
+            --completed-bg: #E8F5F3;
+            --shadow: rgba(30, 58, 95, 0.1);
+            --border-color: #E5E7EB;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1.5rem 1rem 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .app-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .app-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        /* Tab Navigation */
+        .tab-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0.5rem 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            min-width: min-content;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+        }
+        
+        .tab:hover {
+            background: rgba(212, 105, 26, 0.1);
+        }
+        
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(212, 105, 26, 0.3);
+        }
+        
+        /* Progress Indicator */
+        .progress-section {
+            max-width: 800px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+        
+        .progress-card {
+            background: linear-gradient(135deg, #1E3A5F 0%, #2A4A6F 100%);
+            border-radius: 16px;
+            padding: 1.25rem;
+            box-shadow: 0 6px 24px rgba(30, 58, 95, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 2px solid rgba(244, 162, 97, 0.2);
+        }
+        
+        .progress-icon {
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+        
+        .progress-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            margin-bottom: 0.25rem;
+        }
+        
+        .progress-text {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #F4A261, #E76F51);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(244, 162, 97, 0.5);
+        }
+        
+        /* Main Content */
+        .content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .day-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .day-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Timeline Cards */
+        .timeline-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 6px 24px var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: move;
+            position: relative;
+        }
+        
+        .timeline-card:hover {
+            box-shadow: 0 8px 32px rgba(212, 105, 26, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .timeline-card.dragging {
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+        
+        .timeline-card.completed {
+            background: var(--completed-bg);
+            opacity: 0.85;
+        }
+        
+        .card-content {
+            display: flex;
+            gap: 1rem;
+            padding: 0;
+        }
+        
+        .card-image-container {
+            flex-shrink: 0;
+            width: 140px;
+            height: 140px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .card-image-container:hover .card-image {
+            transform: scale(1.1);
+        }
+        
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+            padding: 0.5rem;
+            color: white;
+            font-size: 0.7rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .card-image-container:hover .image-overlay {
+            opacity: 1;
+        }
+        
+        .card-info {
+            flex: 1;
+            padding: 1rem 1rem 1rem 0;
+            position: relative;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .card-title-section {
+            flex: 1;
+        }
+        
+        .card-actions-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        
+        .card-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            line-height: 1.3;
+        }
+        
+        .card-time {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #FFFFFF;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: var(--primary-color);
+            padding: 0.3rem 0.7rem;
+            border-radius: 8px;
+            display: inline-flex;
+        }
+        
+        .card-time::before {
+            content: 'Reaching Time: ';
+            font-weight: 500;
+        }
+        
+        .checkbox-container {
+            flex-shrink: 0;
+            margin-left: 0.5rem;
+            margin-right: 0.5rem;
+        }
+        
+        .checkbox {
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+        
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .map-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.6rem 1.2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 3px 12px rgba(212, 105, 26, 0.3);
+        }
+        
+        .map-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 16px rgba(212, 105, 26, 0.4);
+        }
+        
+        .map-button:active {
+            transform: translateY(0);
+        }
+        
+        .drag-handle {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--border-color);
+            font-size: 1.5rem;
+            cursor: move;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+        
+        .timeline-card:hover .drag-handle {
+            opacity: 1;
+            color: var(--text-secondary);
+        }
+        
+        /* Current Activity Highlight */
+        .timeline-card.current {
+            border: 3px solid var(--accent-color);
+            background: linear-gradient(135deg, rgba(255, 179, 71, 0.1), rgba(255, 255, 255, 1));
+        }
+        
+        .current-badge {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            background: var(--accent-color);
+            color: var(--text-primary);
+            padding: 0.3rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(255, 179, 71, 0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #1E3A5F 0%, #2A4A6F 100%);
+            margin-top: 2rem;
+            padding: 1.5rem 1rem;
+            border-top: 3px solid var(--accent-color);
+            box-shadow: 0 -4px 20px rgba(30, 58, 95, 0.3);
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .footer-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .footer-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(244, 162, 97, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .footer-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+        
+        .footer-icon {
+            font-size: 1.5rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+        
+        .footer-item-content h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.2rem;
+        }
+        
+        .footer-item-content p {
+            font-size: 0.95rem;
+            color: #FFFFFF;
+            font-weight: 500;
+        }
+        
+        /* Image Modal */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .image-modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        
+        .modal-image {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: white;
+            border: none;
+            color: var(--text-primary);
+            font-size: 2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: rotate(90deg);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .card-image-container {
+                width: 110px;
+                height: 110px;
+            }
+            
+            .card-title {
+                font-size: 1rem;
+            }
+            
+            .card-time {
+                font-size: 0.8rem;
+            }
+            
+            .card-description {
+                font-size: 0.85rem;
+            }
+            
+            .app-title {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Dark Mode (auto after sunset) */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-gradient-start: #0A1628;
+                --bg-gradient-end: #1E3A5F;
+                --card-bg: #1F2933;
+                --text-primary: #F5F7FA;
+                --text-secondary: #9CA3AF;
+                --completed-bg: #1A3A3A;
+                --border-color: #374151;
+            }
+        }
+        
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--accent-color), #E76F51);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(244, 162, 97, 0.4);
+            transition: all 0.3s ease;
+            z-index: 99;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .fab:hover {
+            transform: translateX(-50%) scale(1.1);
+            box-shadow: 0 12px 32px rgba(244, 162, 97, 0.6);
+        }
+        
+        .fab:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+        
+        /* Add Location Button (Rectangular - Bottom of Tab) */
+        .add-location-container {
+            position: sticky;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, var(--bg-gradient-start) 70%, transparent);
+            padding: 1.5rem 1rem 1rem;
+            z-index: 50;
+            margin-top: 2rem;
+        }
+        
+        .add-location-btn {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, var(--accent-color), #E76F51);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 -2px 20px rgba(244, 162, 97, 0.2), 0 6px 20px rgba(244, 162, 97, 0.3);
+            transition: all 0.3s ease;
+            border-top: 3px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .add-location-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 -4px 24px rgba(244, 162, 97, 0.3), 0 10px 28px rgba(244, 162, 97, 0.4);
+        }
+        
+        .add-location-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .add-location-icon {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+        
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            display: block;
+        }
+        
+        /* Add Place Modal */
+        .add-modal {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-radius: 24px 24px 0 0;
+            max-height: 85vh;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        .add-modal.active {
+            bottom: 0;
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            z-index: 10;
+        }
+        
+        .modal-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .modal-date-label {
+            color: var(--accent-color);
+            font-size: 1.3rem;
+        }
+        
+        .modal-close-btn {
+            background: transparent;
+            border: none;
+            font-size: 2rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close-btn:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .form-required {
+            color: var(--accent-color);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            background: var(--card-bg);
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+        }
+        
+        .form-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+        
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        /* Photo Upload */
+        .photo-upload-container {
+            width: 100%;
+            height: 180px;
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bg-gradient-start);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .photo-upload-container:hover {
+            border-color: var(--accent-color);
+            background: rgba(244, 162, 97, 0.05);
+        }
+        
+        .photo-upload-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.5;
+        }
+        
+        .photo-upload-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .photo-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .photo-preview-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .photo-upload-container:hover .photo-preview-overlay {
+            opacity: 1;
+        }
+        
+        .change-photo-text {
+            color: white;
+            font-weight: 600;
+        }
+        
+        #photoInput {
+            display: none;
+        }
+        
+        /* Time Picker Enhanced */
+        input[type="time"] {
+            cursor: pointer;
+        }
+        
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent-color), #E76F51);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(244, 162, 97, 0.3);
+            margin-top: 1rem;
+        }
+        
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(244, 162, 97, 0.4);
+        }
+        
+        .submit-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--text-secondary);
+        }
+        
+        /* Success Modal - Removed (using simple notification instead) */
+        
+        /* Location Autocomplete */
+        .location-suggestions {
+            border: 2px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            background: var(--card-bg);
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .location-suggestions.active {
+            display: block;
+        }
+        
+        .location-suggestion {
+            padding: 0.875rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .location-suggestion:last-child {
+            border-bottom: none;
+        }
+        
+        .location-suggestion:hover {
+            background: var(--bg-gradient-start);
+        }
+        
+        .suggestion-main {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .suggestion-sub {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Three-Dot Menu */
+        .card-menu {
+            position: relative;
+        }
+        
+        .menu-button {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            line-height: 1;
+        }
+        
+        .menu-button:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+        
+        .menu-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px var(--shadow);
+            min-width: 150px;
+            z-index: 10;
+            display: none;
+            overflow: hidden;
+        }
+        
+        .menu-dropdown.active {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .menu-item {
+            padding: 0.875rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+        
+        .menu-item:hover {
+            background: var(--bg-gradient-start);
+        }
+        
+        .menu-item.delete {
+            color: #DC2626;
+        }
+        
+        .menu-item.delete:hover {
+            background: rgba(220, 38, 38, 0.1);
+        }
+        
+        .menu-item.edit {
+            color: var(--primary-color);
+        }
+        
+        .menu-item.edit:hover {
+            background: rgba(30, 58, 95, 0.1);
+        }
+        
+        /* Trash Tab */
+        .trash-tab {
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+        
+        .trash-tab:hover {
+            opacity: 1;
+        }
+        
+        /* Deleted Items Section */
+        .deleted-header {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        .deleted-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .deleted-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        
+        .deleted-card {
+            opacity: 0.7;
+            border: 2px dashed var(--border-color);
+        }
+        
+        .restore-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.6rem 1.2rem;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 3px 12px rgba(42, 157, 143, 0.3);
+        }
+        
+        .restore-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 16px rgba(42, 157, 143, 0.4);
+        }
+        
+        .delete-permanent-button {
+            background: #DC2626;
+            box-shadow: 0 3px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .delete-permanent-button:hover {
+            box-shadow: 0 5px 16px rgba(220, 38, 38, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1 class="app-title">🕉️ Varanasi Journey</h1>
+            <p class="app-subtitle">Your spiritual adventure awaits</p>
+        </div>
+    </div>
+    
+    <!-- Tab Navigation -->
+    <div class="tab-container">
+        <div class="tabs">
+            <button class="tab active" data-day="9">9 Feb</button>
+            <button class="tab" data-day="10">10 Feb</button>
+            <button class="tab" data-day="11">11 Feb</button>
+            <button class="tab" data-day="12">12 Feb</button>
+            <button class="tab" data-day="13">13 Feb</button>
+            <button class="tab trash-tab" onclick="showDeletedItems()">🗑️ Trash</button>
+        </div>
+    </div>
+    
+    <!-- Progress Section -->
+    <div class="progress-section">
+        <div class="progress-card">
+            <div class="progress-icon">✓</div>
+            <div class="progress-info">
+                <h3>Daily Progress</h3>
+                <p class="progress-text"><span id="progress-text">0 of 0 places completed</span></p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="content">
+        <!-- Day 9 Content -->
+        <div class="day-content active" id="day-9">
+            <div id="timeline-9" class="timeline">
+                <!-- Cards will be added here by JavaScript -->
+            </div>
+            <div class="add-location-container">
+                <button class="add-location-btn" onclick="openAddModal(9)">
+                    <span class="add-location-icon">➕</span>
+                    <span>Add Location</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Day 10 Content -->
+        <div class="day-content" id="day-10">
+            <div id="timeline-10" class="timeline">
+                <!-- Cards will be added here by JavaScript -->
+            </div>
+            <div class="add-location-container">
+                <button class="add-location-btn" onclick="openAddModal(10)">
+                    <span class="add-location-icon">➕</span>
+                    <span>Add Location</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Day 11 Content -->
+        <div class="day-content" id="day-11">
+            <div id="timeline-11" class="timeline">
+                <!-- Cards will be added here by JavaScript -->
+            </div>
+            <div class="add-location-container">
+                <button class="add-location-btn" onclick="openAddModal(11)">
+                    <span class="add-location-icon">➕</span>
+                    <span>Add Location</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Day 12 Content -->
+        <div class="day-content" id="day-12">
+            <div id="timeline-12" class="timeline">
+                <!-- Cards will be added here by JavaScript -->
+            </div>
+            <div class="add-location-container">
+                <button class="add-location-btn" onclick="openAddModal(12)">
+                    <span class="add-location-icon">➕</span>
+                    <span>Add Location</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Day 13 Content -->
+        <div class="day-content" id="day-13">
+            <div id="timeline-13" class="timeline">
+                <!-- Cards will be added here by JavaScript -->
+            </div>
+            <div class="add-location-container">
+                <button class="add-location-btn" onclick="openAddModal(13)">
+                    <span class="add-location-icon">➕</span>
+                    <span>Add Location</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Deleted Items Section -->
+        <div class="day-content" id="deleted-section">
+            <div class="deleted-header">
+                <h2 class="deleted-title">🗑️ Deleted Items</h2>
+                <p class="deleted-subtitle">Restore or permanently delete items</p>
+            </div>
+            <div id="deleted-timeline" class="timeline">
+                <!-- Deleted cards will appear here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-content">
+            <h3 class="footer-title">🧳 Travel Helper</h3>
+            <div class="footer-grid">
+                <div class="footer-item">
+                    <div class="footer-icon">🏨</div>
+                    <div class="footer-item-content">
+                        <h4>Hotel</h4>
+                        <p>Your Hotel Name</p>
+                    </div>
+                </div>
+                <div class="footer-item">
+                    <div class="footer-icon">⏰</div>
+                    <div class="footer-item-content">
+                        <h4>Check-out</h4>
+                        <p>11:30 AM</p>
+                    </div>
+                </div>
+                <div class="footer-item">
+                    <div class="footer-icon">📞</div>
+                    <div class="footer-item-content">
+                        <h4>Emergency</h4>
+                        <p>+91 XXXX XXXX</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Image Modal -->
+    <div class="image-modal" id="imageModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeImageModal()">×</button>
+            <img class="modal-image" id="modalImage" src="" alt="">
+        </div>
+    </div>
+    
+    <!-- Add Place Modal -->
+    <div class="modal-overlay" id="addModalOverlay" onclick="closeAddModal()"></div>
+    <div class="add-modal" id="addModal">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                ➕ Add Location to <span class="modal-date-label" id="modalDateLabel">9 Feb</span>
+            </h2>
+            <button class="modal-close-btn" onclick="closeAddModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="addPlaceForm" onsubmit="handleAddPlace(event)">
+                <!-- Photo Upload -->
+                <div class="form-group">
+                    <label class="form-label">Photo</label>
+                    <div class="photo-upload-container" onclick="document.getElementById('photoInput').click()">
+                        <div class="photo-upload-icon">📷</div>
+                        <div class="photo-upload-text">Tap to choose photo</div>
+                        <img id="photoPreview" class="photo-preview" style="display: none;" src="" alt="Preview">
+                        <div class="photo-preview-overlay">
+                            <span class="change-photo-text">Change Photo</span>
+                        </div>
+                    </div>
+                    <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)">
+                </div>
+                
+                <!-- Place Title -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Location Title <span class="form-required">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        class="form-input" 
+                        id="placeTitle" 
+                        placeholder="e.g., Scindia Ghat"
+                        required
+                    >
+                </div>
+                
+                <!-- Reach Time -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Reach Time <span class="form-required">*</span>
+                    </label>
+                    <input 
+                        type="time" 
+                        class="form-input" 
+                        id="reachTime"
+                        required
+                    >
+                </div>
+                
+                <!-- Location -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Location / Address <span class="form-required">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        class="form-input" 
+                        id="location" 
+                        placeholder="Search for a place in Varanasi"
+                        autocomplete="off"
+                        oninput="handleLocationInput(event)"
+                        required
+                    >
+                    <div class="location-suggestions" id="locationSuggestions"></div>
+                </div>
+                
+                <!-- Short Note -->
+                <div class="form-group">
+                    <label class="form-label">Short Note (Optional)</label>
+                    <textarea 
+                        class="form-input form-textarea" 
+                        id="shortNote" 
+                        placeholder="Add a brief description (max 80 characters)"
+                        maxlength="80"
+                    ></textarea>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Add to This Day
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Itinerary Data
+        const itineraryData = {
+            9: [
+                {
+                    id: 'bharat-mata-9',
+                    title: 'Bharat Mata Temple',
+                    time: '11:30 AM',
+                    description: 'Unique temple with marble relief map of India',
+                    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Bharat_Mata_Mandir%2C_Varanasi.jpg/800px-Bharat_Mata_Mandir%2C_Varanasi.jpg',
+                    mapLink: 'https://maps.google.com/?q=Bharat+Mata+Mandir+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'ramnagar-fort-9',
+                    title: 'Ramnagar Fort',
+                    time: '1:00 PM',
+                    description: 'Historic fort & museum on Ganges riverbank',
+                    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Ramnagar_Fort%2C_Varanasi.jpg/800px-Ramnagar_Fort%2C_Varanasi.jpg',
+                    mapLink: 'https://maps.google.com/?q=Ramnagar+Fort+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'lunch-9',
+                    title: 'Lunch',
+                    time: '2:30 PM',
+                    description: 'Try authentic Banarasi cuisine',
+                    image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400',
+                    mapLink: '',
+                    type: 'food'
+                },
+                {
+                    id: 'dashashwamedh-9',
+                    title: 'Dashashwamedh Ghat',
+                    time: '6:30 PM',
+                    description: 'Witness the mesmerizing Ganga Aarti ceremony',
+                    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Ganga_Aarti_at_Dashashwamedh_Ghat%2C_Varanasi.jpg/800px-Ganga_Aarti_at_Dashashwamedh_Ghat%2C_Varanasi.jpg',
+                    mapLink: 'https://maps.google.com/?q=Dashashwamedh+Ghat+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'evening-walk-9',
+                    title: 'Short Walk (Godowlia)',
+                    time: '8:30 PM',
+                    description: 'Stroll through the vibrant Godowlia market area',
+                    image: 'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=400',
+                    mapLink: 'https://maps.google.com/?q=Godowlia+Market+Varanasi',
+                    type: 'activity'
+                },
+                {
+                    id: 'sleep-9',
+                    title: 'Sleep',
+                    time: '10:00 PM',
+                    description: 'Rest and recharge for tomorrow',
+                    image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400',
+                    mapLink: '',
+                    type: 'activity'
+                }
+            ],
+            10: [
+                {
+                    id: 'kashi-vishwanath-10',
+                    title: 'Kashi Vishwanath Temple',
+                    time: '5:00 AM',
+                    description: 'Most sacred Shiva temple - early morning darshan',
+                    image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=400',
+                    mapLink: 'https://maps.google.com/?q=Kashi+Vishwanath+Temple+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'annapurna-10',
+                    title: 'Annapurna Devi Temple',
+                    time: '7:00 AM',
+                    description: 'Goddess of food and nourishment',
+                    image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=400',
+                    mapLink: 'https://maps.google.com/?q=Annapurna+Devi+Temple+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'vishalakshi-10',
+                    title: 'Vishalakshi Temple',
+                    time: '7:45 AM',
+                    description: 'One of the Shakti Peethas',
+                    image: 'https://images.unsplash.com/photo-1548013146-72479768bada?w=400',
+                    mapLink: 'https://maps.google.com/?q=Vishalakshi+Temple+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'breakfast-10',
+                    title: 'Breakfast',
+                    time: '8:30 AM',
+                    description: 'Fresh kachori, jalebi and lassi',
+                    image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400',
+                    mapLink: '',
+                    type: 'food'
+                },
+                {
+                    id: 'kedar-ghat-10',
+                    title: 'Kedar Ghat',
+                    time: '4:30 PM',
+                    description: 'Ancient ghat with Kedareshwar Temple',
+                    image: 'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=400',
+                    mapLink: 'https://maps.google.com/?q=Kedar+Ghat+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'scindia-ghat-10',
+                    title: 'Scindia Ghat',
+                    time: '5:30 PM',
+                    description: 'Partially submerged Shiva temple',
+                    image: 'https://images.unsplash.com/photo-1587974928442-77dc3e0dba72?w=400',
+                    mapLink: 'https://maps.google.com/?q=Scindia+Ghat+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'harishchandra-ghat-10',
+                    title: 'Harishchandra Ghat',
+                    time: '6:30 PM',
+                    description: 'One of the oldest cremation ghats',
+                    image: 'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=400',
+                    mapLink: 'https://maps.google.com/?q=Harishchandra+Ghat+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'sleep-10',
+                    title: 'Sleep',
+                    time: '10:00 PM',
+                    description: 'Rest after a spiritual day',
+                    image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400',
+                    mapLink: '',
+                    type: 'activity'
+                }
+            ],
+            11: [
+                {
+                    id: 'sunrise-boat-11',
+                    title: 'Sunrise Boat Ride',
+                    time: '5:30 AM',
+                    description: 'Magical sunrise view of all ghats from the Ganges',
+                    image: 'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=400',
+                    mapLink: 'https://maps.google.com/?q=Assi+Ghat+Boat+Ride+Varanasi',
+                    type: 'activity'
+                },
+                {
+                    id: 'assi-ghat-11',
+                    title: 'Assi Ghat Walk',
+                    time: '7:00 AM',
+                    description: 'Southern-most ghat, popular with students and tourists',
+                    image: 'https://images.unsplash.com/photo-1587974928442-77dc3e8dba72?w=400',
+                    mapLink: 'https://maps.google.com/?q=Assi+Ghat+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'breakfast-11',
+                    title: 'Breakfast',
+                    time: '8:30 AM',
+                    description: 'Café breakfast near Assi Ghat',
+                    image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400',
+                    mapLink: '',
+                    type: 'food'
+                },
+                {
+                    id: 'bhu-campus-11',
+                    title: 'BHU Campus',
+                    time: '11:00 AM',
+                    description: 'Explore Banaras Hindu University campus',
+                    image: 'https://images.unsplash.com/photo-1562774053-701939374585?w=400',
+                    mapLink: 'https://maps.google.com/?q=Banaras+Hindu+University',
+                    type: 'place'
+                },
+                {
+                    id: 'bharat-kala-11',
+                    title: 'Bharat Kala Bhavan (Optional)',
+                    time: '12:30 PM',
+                    description: 'Art and archaeological museum at BHU',
+                    image: 'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=400',
+                    mapLink: 'https://maps.google.com/?q=Bharat+Kala+Bhavan+BHU',
+                    type: 'place'
+                },
+                {
+                    id: 'sankat-mochan-11',
+                    title: 'Sankat Mochan Hanuman Temple',
+                    time: '6:30 PM',
+                    description: 'Famous Hanuman temple with evening aarti',
+                    image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=400',
+                    mapLink: 'https://maps.google.com/?q=Sankat+Mochan+Hanuman+Temple+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'sleep-11',
+                    title: 'Sleep',
+                    time: '10:00 PM',
+                    description: 'Rest for tomorrow\'s Sarnath trip',
+                    image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400',
+                    mapLink: '',
+                    type: 'activity'
+                }
+            ],
+            12: [
+                {
+                    id: 'leave-sarnath-12',
+                    title: 'Leave for Sarnath',
+                    time: '8:30 AM',
+                    description: 'Depart for Buddhist pilgrimage site (13 km)',
+                    image: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=400',
+                    mapLink: 'https://maps.google.com/?q=Sarnath+Varanasi',
+                    type: 'activity'
+                },
+                {
+                    id: 'dhamek-stupa-12',
+                    title: 'Dhamek Stupa',
+                    time: '9:30 AM',
+                    description: 'Massive Buddhist stupa where Buddha gave first sermon',
+                    image: 'https://images.unsplash.com/photo-1548013146-72479768bada?w=400',
+                    mapLink: 'https://maps.google.com/?q=Dhamek+Stupa+Sarnath',
+                    type: 'place'
+                },
+                {
+                    id: 'tibetan-temple-12',
+                    title: 'Tibetan Temple',
+                    time: '10:30 AM',
+                    description: 'Beautiful Tibetan monastery with colorful murals',
+                    image: 'https://images.unsplash.com/photo-1590947969856-98dcdc6b1c3f?w=400',
+                    mapLink: 'https://maps.google.com/?q=Tibetan+Temple+Sarnath',
+                    type: 'place'
+                },
+                {
+                    id: 'sarnath-garden-12',
+                    title: 'Sarnath Garden Walk',
+                    time: '11:15 AM',
+                    description: 'Peaceful gardens and archaeological ruins',
+                    image: 'https://images.unsplash.com/photo-1585581797331-68de8a6c523e?w=400',
+                    mapLink: 'https://maps.google.com/?q=Sarnath+Archaeological+Garden',
+                    type: 'activity'
+                },
+                {
+                    id: 'lunch-12',
+                    title: 'Lunch',
+                    time: '1:30 PM',
+                    description: 'Return to Varanasi and have lunch',
+                    image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400',
+                    mapLink: '',
+                    type: 'food'
+                },
+                {
+                    id: 'godowlia-market-12',
+                    title: 'Godowlia Market',
+                    time: '6:30 PM',
+                    description: 'Shopping for silk sarees, handicrafts & souvenirs',
+                    image: 'https://images.unsplash.com/photo-1555529902-5261145633bf?w=400',
+                    mapLink: 'https://maps.google.com/?q=Godowlia+Market+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'sleep-12',
+                    title: 'Sleep',
+                    time: '10:00 PM',
+                    description: 'Rest before final day',
+                    image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400',
+                    mapLink: '',
+                    type: 'activity'
+                }
+            ],
+            13: [
+                {
+                    id: 'assi-morning-13',
+                    title: 'Assi Ghat Morning',
+                    time: '7:00 AM',
+                    description: 'Final peaceful morning at the ghat',
+                    image: 'https://images.unsplash.com/photo-1587974928442-77dc3e8dba72?w=400',
+                    mapLink: 'https://maps.google.com/?q=Assi+Ghat+Varanasi',
+                    type: 'place'
+                },
+                {
+                    id: 'breakfast-13',
+                    title: 'Breakfast',
+                    time: '8:30 AM',
+                    description: 'Leisurely breakfast',
+                    image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400',
+                    mapLink: '',
+                    type: 'food'
+                },
+                {
+                    id: 'packing-13',
+                    title: 'Packing & Rest',
+                    time: '11:00 AM',
+                    description: 'Pack bags and relax at hotel',
+                    image: 'https://images.unsplash.com/photo-1565891741441-64926e441838?w=400',
+                    mapLink: '',
+                    type: 'activity'
+                },
+                {
+                    id: 'lunch-13',
+                    title: 'Lunch',
+                    time: '2:30 PM',
+                    description: 'Final meal in Varanasi',
+                    image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400',
+                    mapLink: '',
+                    type: 'food'
+                },
+                {
+                    id: 'final-walk-13',
+                    title: 'Final Walk / Café',
+                    time: '4:30 PM',
+                    description: 'Last moments in the holy city',
+                    image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400',
+                    mapLink: '',
+                    type: 'activity'
+                },
+                {
+                    id: 'leave-station-13',
+                    title: 'Leave for Station',
+                    time: '7:00 PM',
+                    description: 'Depart for Varanasi Junction',
+                    image: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=400',
+                    mapLink: 'https://maps.google.com/?q=Varanasi+Junction+Railway+Station',
+                    type: 'activity'
+                },
+                {
+                    id: 'train-departure-13',
+                    title: 'Train Departure',
+                    time: '9:30 PM',
+                    description: 'Journey home with blessed memories',
+                    image: 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=400',
+                    mapLink: '',
+                    type: 'activity'
+                }
+            ]
+        };
+        
+        // Deleted items storage
+        let deletedItems = JSON.parse(localStorage.getItem('deletedItems') || '{}');
+        
+        let currentDay = 9;
+        let draggedElement = null;
+        
+        // Initialize App
+        function initApp() {
+            loadCompletionState();
+            
+            // Render all days
+            [9, 10, 11, 12, 13].forEach(day => {
+                renderTimeline(day);
+            });
+            
+            updateProgress();
+            highlightCurrentActivity();
+            
+            // Set up tab clicks
+            document.querySelectorAll('.tab:not(.trash-tab)').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const day = parseInt(tab.dataset.day);
+                    switchDay(day);
+                });
+            });
+            
+            // Check for current activity every minute
+            setInterval(highlightCurrentActivity, 60000);
+        }
+        
+        // Render Timeline
+        function renderTimeline(day) {
+            const timeline = document.getElementById(`timeline-${day}`);
+            if (!timeline) return;
+            
+            const items = itineraryData[day] || [];
+            timeline.innerHTML = '';
+            
+            items.forEach((item, index) => {
+                const card = createTimelineCard(item, index, day);
+                timeline.appendChild(card);
+            });
+            
+            if (!isDeletedSection) {
+                setupDragAndDrop(day);
+            }
+        }
+        
+        let isDeletedSection = false;
+        
+        // Create Timeline Card
+        function createTimelineCard(item, index, day, isDeleted = false) {
+            const isCompleted = isItemCompleted(day, item.id);
+            const isCurrent = !isDeleted && isCurrentActivity(item.time);
+            
+            const card = document.createElement('div');
+            card.className = `timeline-card ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''} ${isDeleted ? 'deleted-card' : ''}`;
+            if (!isDeleted) {
+                card.draggable = true;
+                card.dataset.index = index;
+            }
+            card.dataset.id = item.id;
+            card.dataset.day = day;
+            
+            card.innerHTML = `
+                ${isCurrent ? '<div class="current-badge">📍 Current</div>' : ''}
+                <div class="card-content">
+                    <div class="card-image-container" onclick="openImageModal('${item.image}')">
+                        <img src="${item.image}" alt="${item.title}" class="card-image">
+                        <div class="image-overlay">👁️ View full image</div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <div class="card-title-section">
+                                <h3 class="card-title">${item.title}</h3>
+                                <div class="card-time">🕐 ${item.time}</div>
+                            </div>
+                            <div class="card-actions-header">
+                                ${!isDeleted ? `
+                                    <div class="checkbox-container">
+                                        <input type="checkbox" class="checkbox" ${isCompleted ? 'checked' : ''} 
+                                            onchange="toggleCompletion(${day}, '${item.id}')" title="Mark as complete">
+                                    </div>
+                                    <div class="card-menu">
+                                        <button class="menu-button" onclick="toggleMenu(event, '${item.id}')" title="More options">⋮</button>
+                                        <div class="menu-dropdown" id="menu-${item.id}">
+                                            <button class="menu-item edit" onclick="editItem(${day}, '${item.id}')">
+                                                ✏️ Edit
+                                            </button>
+                                            <button class="menu-item delete" onclick="deleteItem(${day}, '${item.id}')">
+                                                🗑️ Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <p class="card-description">${item.description}</p>
+                        <div class="card-actions">
+                            ${isDeleted ? `
+                                <button class="restore-button" onclick="restoreItem(${day}, '${item.id}')">
+                                    🔄 Restore
+                                </button>
+                                <button class="restore-button delete-permanent-button" onclick="deletePermanently('${item.id}')">
+                                    ❌ Delete Forever
+                                </button>
+                            ` : `
+                                ${item.mapLink ? `<a href="${item.mapLink}" target="_blank" class="map-button">📍 Open in Maps</a>` : ''}
+                            `}
+                        </div>
+                        ${!isDeleted ? '<div class="drag-handle">⋮⋮</div>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Drag and Drop
+        function setupDragAndDrop(day) {
+            const cards = document.querySelectorAll(`#timeline-${day} .timeline-card`);
+            
+            cards.forEach(card => {
+                card.addEventListener('dragstart', handleDragStart);
+                card.addEventListener('dragover', handleDragOver);
+                card.addEventListener('drop', handleDrop);
+                card.addEventListener('dragend', handleDragEnd);
+            });
+        }
+        
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            
+            const afterElement = getDragAfterElement(this.parentElement, e.clientY);
+            if (afterElement == null) {
+                this.parentElement.appendChild(draggedElement);
+            } else {
+                this.parentElement.insertBefore(draggedElement, afterElement);
+            }
+            
+            return false;
+        }
+        
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            return false;
+        }
+        
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            
+            // Update order in data
+            const timeline = this.parentElement;
+            const cards = timeline.querySelectorAll('.timeline-card');
+            const newOrder = [];
+            
+            cards.forEach((card, index) => {
+                const itemId = card.dataset.id;
+                const item = itineraryData[currentDay].find(i => i.id === itemId);
+                if (item) {
+                    newOrder.push(item);
+                }
+            });
+            
+            itineraryData[currentDay] = newOrder;
+            renderTimeline(currentDay);
+        }
+        
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.timeline-card:not(.dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+        
+        // Completion Tracking
+        function toggleCompletion(day, itemId) {
+            const key = `completion_${day}_${itemId}`;
+            const currentState = localStorage.getItem(key) === 'true';
+            localStorage.setItem(key, !currentState);
+            
+            renderTimeline(day);
+            updateProgress();
+        }
+        
+        function isItemCompleted(day, itemId) {
+            const key = `completion_${day}_${itemId}`;
+            return localStorage.getItem(key) === 'true';
+        }
+        
+        function loadCompletionState() {
+            // Completion states are loaded from localStorage in isItemCompleted
+        }
+        
+        function updateProgress() {
+            const items = itineraryData[currentDay] || [];
+            const completed = items.filter(item => isItemCompleted(currentDay, item.id)).length;
+            const total = items.length;
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+            
+            document.getElementById('progress-text').textContent = `${completed} of ${total} places completed`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+        
+        // Current Activity Highlight
+        function highlightCurrentActivity() {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            const items = itineraryData[currentDay] || [];
+            items.forEach(item => {
+                const itemTime = parseTime(item.time);
+                // Highlight if within 30 minutes of scheduled time
+                if (Math.abs(currentTime - itemTime) <= 30) {
+                    // This is handled in renderTimeline
+                }
+            });
+        }
+        
+        function isCurrentActivity(timeStr) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            const itemTime = parseTime(timeStr);
+            
+            return Math.abs(currentTime - itemTime) <= 30;
+        }
+        
+        function parseTime(timeStr) {
+            const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (!match) return 0;
+            
+            let hours = parseInt(match[1]);
+            const minutes = parseInt(match[2]);
+            const period = match[3].toUpperCase();
+            
+            if (period === 'PM' && hours !== 12) hours += 12;
+            if (period === 'AM' && hours === 12) hours = 0;
+            
+            return hours * 60 + minutes;
+        }
+        
+        // Tab Switching
+        function switchDay(day) {
+            currentDay = day;
+            
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (parseInt(tab.dataset.day) === day) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Update active content
+            document.querySelectorAll('.day-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`day-${day}`).classList.add('active');
+            
+            // Show progress section
+            document.querySelector('.progress-section').style.display = 'block';
+            
+            updateProgress();
+        }
+        
+        // Image Modal
+        function openImageModal(imageSrc) {
+            document.getElementById('modalImage').src = imageSrc;
+            document.getElementById('imageModal').classList.add('active');
+        }
+        
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+        
+        // Close modal on background click
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeImageModal();
+            }
+        });
+        
+        // Add Place Modal Functions
+        let uploadedPhotoUrl = null;
+        let selectedMapLink = '';
+        let selectedDay = 9; // Track which day we're adding to
+        let editingItem = null; // Track if we're editing an existing item
+        
+        function openAddModal(day) {
+            selectedDay = day;
+            editingItem = null; // Reset editing state
+            
+            document.getElementById('addModal').classList.add('active');
+            document.getElementById('addModalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Update modal title with selected date
+            document.getElementById('modalDateLabel').textContent = `${day} Feb`;
+            
+            // Reset submit button text
+            document.getElementById('submitBtn').textContent = 'Add to This Day';
+        }
+        
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('addModalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            
+            // Reset form
+            document.getElementById('addPlaceForm').reset();
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('locationSuggestions').classList.remove('active');
+            uploadedPhotoUrl = null;
+            selectedMapLink = '';
+            editingItem = null; // Reset editing state
+            
+            // Reset submit button text
+            document.getElementById('submitBtn').textContent = 'Add to This Day';
+        }
+        
+        // Handle Photo Upload
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedPhotoUrl = e.target.result;
+                    const preview = document.getElementById('photoPreview');
+                    preview.src = uploadedPhotoUrl;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Location Autocomplete (Varanasi places)
+        const popularPlaces = [
+            { name: 'Kashi Vishwanath Temple', description: 'Most sacred Shiva temple', coords: 'Kashi+Vishwanath+Temple+Varanasi' },
+            { name: 'Assi Ghat', description: 'Southern-most ghat', coords: 'Assi+Ghat+Varanasi' },
+            { name: 'Manikarnika Ghat', description: 'Sacred cremation ghat', coords: 'Manikarnika+Ghat+Varanasi' },
+            { name: 'Sarnath', description: 'Buddhist pilgrimage site', coords: 'Sarnath+Varanasi' },
+            { name: 'Durga Temple', description: 'Famous monkey temple', coords: 'Durga+Temple+Varanasi' },
+            { name: 'Tulsi Manas Temple', description: 'Modern marble temple', coords: 'Tulsi+Manas+Temple+Varanasi' },
+            { name: 'Banaras Hindu University', description: 'Prestigious university campus', coords: 'Banaras+Hindu+University' },
+            { name: 'Alamgir Mosque', description: 'Historic mosque', coords: 'Alamgir+Mosque+Varanasi' },
+            { name: 'New Vishwanath Temple', description: 'BHU temple', coords: 'New+Vishwanath+Temple+Varanasi' },
+            { name: 'Kedar Ghat', description: 'Ancient ghat', coords: 'Kedar+Ghat+Varanasi' }
+        ];
+        
+        function handleLocationInput(event) {
+            const query = event.target.value.toLowerCase();
+            const suggestions = document.getElementById('locationSuggestions');
+            
+            if (query.length < 2) {
+                suggestions.classList.remove('active');
+                return;
+            }
+            
+            const matches = popularPlaces.filter(place => 
+                place.name.toLowerCase().includes(query) || 
+                place.description.toLowerCase().includes(query)
+            );
+            
+            if (matches.length > 0) {
+                suggestions.innerHTML = matches.map(place => `
+                    <div class="location-suggestion" onclick="selectLocation('${place.name}', '${place.coords}')">
+                        <div class="suggestion-main">${place.name}</div>
+                        <div class="suggestion-sub">${place.description}</div>
+                    </div>
+                `).join('');
+                suggestions.classList.add('active');
+            } else {
+                suggestions.classList.remove('active');
+            }
+        }
+        
+        function selectLocation(name, coords) {
+            document.getElementById('location').value = name;
+            selectedMapLink = `https://maps.google.com/?q=${coords}`;
+            document.getElementById('locationSuggestions').classList.remove('active');
+        }
+        
+        // Handle Form Submission
+        function handleAddPlace(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            const title = document.getElementById('placeTitle').value;
+            const time = document.getElementById('reachTime').value;
+            const location = document.getElementById('location').value;
+            const note = document.getElementById('shortNote').value;
+            
+            // Validate required fields
+            if (!title || !time || !location) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Convert 24h time to 12h format
+            const formattedTime = formatTime(time);
+            
+            // Generate map link if not already set
+            const mapLink = selectedMapLink || `https://maps.google.com/?q=${encodeURIComponent(location + ' Varanasi')}`;
+            
+            // Use uploaded photo or generate placeholder
+            const photoUrl = uploadedPhotoUrl || generatePlaceholderImage(title);
+            
+            if (editingItem) {
+                // EDIT MODE: Update existing item
+                const itemIndex = itineraryData[editingItem.day].findIndex(i => i.id === editingItem.itemId);
+                if (itemIndex !== -1) {
+                    // Update the item in place
+                    itineraryData[editingItem.day][itemIndex] = {
+                        ...itineraryData[editingItem.day][itemIndex],
+                        title: title,
+                        time: formattedTime,
+                        description: note || 'Custom added location',
+                        image: photoUrl,
+                        mapLink: mapLink
+                    };
+                    
+                    // Re-sort by time
+                    itineraryData[editingItem.day].sort((a, b) => parseTime(a.time) - parseTime(b.time));
+                    
+                    // Close modal and show success
+                    closeAddModal();
+                    showNotification('Location updated successfully', '✓');
+                    
+                    // Render updated timeline
+                    renderTimeline(editingItem.day);
+                    
+                    if (currentDay === editingItem.day) {
+                        updateProgress();
+                    }
+                }
+            } else {
+                // ADD MODE: Create new item
+                const newItem = {
+                    id: `custom-${Date.now()}`,
+                    title: title,
+                    time: formattedTime,
+                    description: note || 'Custom added location',
+                    image: photoUrl,
+                    mapLink: mapLink,
+                    type: 'place'
+                };
+                
+                // Add to selected day's itinerary
+                if (!itineraryData[selectedDay]) {
+                    itineraryData[selectedDay] = [];
+                }
+                itineraryData[selectedDay].push(newItem);
+                
+                // Sort by time
+                itineraryData[selectedDay].sort((a, b) => parseTime(a.time) - parseTime(b.time));
+                
+                // Close modal and show success
+                closeAddModal();
+                showSuccess(selectedDay);
+                
+                // Render updated timeline
+                renderTimeline(selectedDay);
+                
+                // Update progress if we're on that day
+                if (currentDay === selectedDay) {
+                    updateProgress();
+                }
+            }
+        }
+        
+        // Format time from 24h to 12h
+        function formatTime(time24) {
+            const [hours, minutes] = time24.split(':');
+            let h = parseInt(hours);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${h}:${minutes} ${ampm}`;
+        }
+        
+        // Generate placeholder image
+        function generatePlaceholderImage(title) {
+            // Return a placeholder based on keywords
+            if (title.toLowerCase().includes('temple') || title.toLowerCase().includes('mandir')) {
+                return 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=400';
+            } else if (title.toLowerCase().includes('ghat')) {
+                return 'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=400';
+            } else if (title.toLowerCase().includes('food') || title.toLowerCase().includes('lunch') || title.toLowerCase().includes('dinner')) {
+                return 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400';
+            } else {
+                return 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400';
+            }
+        }
+        
+        // Show Success (Simplified - No Confetti)
+        function showSuccess(day) {
+            // Just show a simple notification instead of full screen modal
+            showNotification(`Added to ${day} Feb`, '✓');
+        }
+        
+        // Close suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            const locationInput = document.getElementById('location');
+            const suggestions = document.getElementById('locationSuggestions');
+            
+            if (!locationInput.contains(e.target) && !suggestions.contains(e.target)) {
+                suggestions.classList.remove('active');
+            }
+            
+            // Close all menu dropdowns when clicking outside
+            const menus = document.querySelectorAll('.menu-dropdown');
+            menus.forEach(menu => {
+                if (!menu.contains(e.target) && !e.target.classList.contains('menu-button')) {
+                    menu.classList.remove('active');
+                }
+            });
+        });
+        
+        // Toggle Menu Dropdown
+        function toggleMenu(event, itemId) {
+            event.stopPropagation();
+            const menu = document.getElementById(`menu-${itemId}`);
+            
+            // Close all other menus
+            document.querySelectorAll('.menu-dropdown').forEach(m => {
+                if (m !== menu) m.classList.remove('active');
+            });
+            
+            menu.classList.toggle('active');
+        }
+        
+        // Edit Item
+        function editItem(day, itemId) {
+            const item = itineraryData[day].find(i => i.id === itemId);
+            if (!item) return;
+            
+            // Close the menu
+            document.getElementById(`menu-${itemId}`).classList.remove('active');
+            
+            // Set the editing flag and item
+            editingItem = { day, itemId };
+            
+            // Populate the form
+            document.getElementById('placeTitle').value = item.title;
+            
+            // Extract location from map link
+            let locationValue = '';
+            if (item.mapLink) {
+                const urlParams = item.mapLink.split('q=')[1];
+                if (urlParams) {
+                    locationValue = decodeURIComponent(urlParams).replace(/\+/g, ' ').replace(' Varanasi', '');
+                }
+            }
+            document.getElementById('location').value = locationValue || item.title;
+            
+            // Set description
+            document.getElementById('shortNote').value = item.description === 'Custom added location' ? '' : item.description;
+            
+            // Convert 12h time to 24h for input
+            const time24 = convertTo24Hour(item.time);
+            document.getElementById('reachTime').value = time24;
+            
+            // Show photo if available
+            if (item.image) {
+                uploadedPhotoUrl = item.image;
+                const preview = document.getElementById('photoPreview');
+                preview.src = item.image;
+                preview.style.display = 'block';
+            }
+            
+            // Store the map link
+            selectedMapLink = item.mapLink;
+            
+            // Open modal
+            selectedDay = day;
+            document.getElementById('addModal').classList.add('active');
+            document.getElementById('addModalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Update modal title
+            document.getElementById('modalDateLabel').textContent = `${day} Feb`;
+            
+            // Change submit button text
+            document.getElementById('submitBtn').textContent = 'Update Location';
+        }
+        
+        // Convert 12h to 24h format
+        function convertTo24Hour(time12) {
+            const [time, period] = time12.split(' ');
+            let [hours, minutes] = time.split(':');
+            hours = parseInt(hours);
+            
+            if (period === 'PM' && hours !== 12) {
+                hours += 12;
+            } else if (period === 'AM' && hours === 12) {
+                hours = 0;
+            }
+            
+            return `${String(hours).padStart(2, '0')}:${minutes}`;
+        }
+        
+        // Delete Item (Soft Delete)
+        function deleteItem(day, itemId) {
+            const item = itineraryData[day].find(i => i.id === itemId);
+            if (!item) return;
+            
+            // Add to deleted items
+            if (!deletedItems[day]) {
+                deletedItems[day] = [];
+            }
+            deletedItems[day].push(item);
+            localStorage.setItem('deletedItems', JSON.stringify(deletedItems));
+            
+            // Remove from current itinerary
+            itineraryData[day] = itineraryData[day].filter(i => i.id !== itemId);
+            
+            // Re-render
+            renderTimeline(day);
+            updateProgress();
+            
+            // Show brief notification
+            showNotification('Item moved to trash', '🗑️');
+        }
+        
+        // Restore Item
+        function restoreItem(day, itemId) {
+            if (!deletedItems[day]) return;
+            
+            const item = deletedItems[day].find(i => i.id === itemId);
+            if (!item) return;
+            
+            // Add back to itinerary
+            if (!itineraryData[day]) {
+                itineraryData[day] = [];
+            }
+            itineraryData[day].push(item);
+            itineraryData[day].sort((a, b) => parseTime(a.time) - parseTime(b.time));
+            
+            // Remove from deleted items
+            deletedItems[day] = deletedItems[day].filter(i => i.id !== itemId);
+            localStorage.setItem('deletedItems', JSON.stringify(deletedItems));
+            
+            // Re-render
+            renderDeletedItems();
+            if (currentDay === day) {
+                renderTimeline(day);
+                updateProgress();
+            }
+            
+            showNotification('Item restored', '🔄');
+        }
+        
+        // Delete Permanently
+        function deletePermanently(itemId) {
+            if (!confirm('Delete this item permanently? This cannot be undone.')) return;
+            
+            // Remove from all days in deletedItems
+            for (let day in deletedItems) {
+                deletedItems[day] = deletedItems[day].filter(i => i.id !== itemId);
+            }
+            localStorage.setItem('deletedItems', JSON.stringify(deletedItems));
+            
+            renderDeletedItems();
+            showNotification('Item deleted permanently', '❌');
+        }
+        
+        // Show Deleted Items
+        function showDeletedItems() {
+            currentDay = null;
+            
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector('.trash-tab').classList.add('active');
+            
+            // Update active content
+            document.querySelectorAll('.day-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById('deleted-section').classList.add('active');
+            
+            renderDeletedItems();
+            
+            // Hide progress section for trash view
+            document.querySelector('.progress-section').style.display = 'none';
+        }
+        
+        // Render Deleted Items
+        function renderDeletedItems() {
+            const timeline = document.getElementById('deleted-timeline');
+            timeline.innerHTML = '';
+            
+            let hasItems = false;
+            
+            for (let day in deletedItems) {
+                if (deletedItems[day] && deletedItems[day].length > 0) {
+                    hasItems = true;
+                    
+                    // Add day header
+                    const dayHeader = document.createElement('div');
+                    dayHeader.className = 'deleted-day-header';
+                    dayHeader.innerHTML = `<h3 style="font-family: 'Crimson Pro', serif; font-size: 1.2rem; color: var(--text-secondary); margin: 1.5rem 0 1rem; padding: 0.5rem 0; border-bottom: 2px solid var(--border-color);">${day} February</h3>`;
+                    timeline.appendChild(dayHeader);
+                    
+                    deletedItems[day].forEach((item, index) => {
+                        const card = createTimelineCard(item, index, day, true);
+                        timeline.appendChild(card);
+                    });
+                }
+            }
+            
+            if (!hasItems) {
+                timeline.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🗑️</div>
+                        <h3>No deleted items</h3>
+                        <p>Deleted items will appear here</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Show Notification
+        function showNotification(message, icon = '✓') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--card-bg);
+                color: var(--text-primary);
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 6px 24px var(--shadow);
+                z-index: 1000;
+                animation: slideDown 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-weight: 600;
+                border: 2px solid var(--border-color);
+            `;
+            notification.innerHTML = `<span style="font-size: 1.2rem;">${icon}</span> ${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
